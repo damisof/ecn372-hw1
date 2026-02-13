@@ -1,0 +1,32 @@
+ribbonplot <- ggplot(gapminder, aes(x = year, y = lifeExp)) + #create a ribbon plot using gapminder data
+  facet_wrap(~ continent, ncol = 2) + #facet the plot by continent and set the number of columns to 2
+  stat_summary( #create a ribbon for the IQR (25th-75th percentile)
+    geom = "ribbon",
+    fun.min = function(z) quantile(z, 0.25),  
+    fun.max = function(z) quantile(z, 0.75),
+    fill = "gray",                        
+    alpha = 0.75                                #set the opacity of the ribbon
+  ) +
+stat_summary(fun = median, geom = "line", mapping =aes(color = "Median", linetype = "Median"), size = 1, show.legend = TRUE) + # create a line for the median life expectancy
+ geom_smooth(aes(weight = pop, color = "Weighted Mean", linetype = "Weighted Mean"), # create a line for the weighted mean life expectancy
+ se = FALSE, size = 1, show.legend = TRUE) + # set the size of the line and show the legend
+  labs(title = "Life expectancy over time (within each continent)", subtitle = "Ribbon = country-level IQR (25th...75th percentile) each year", # create plot title and subtitle
+  y = "Life expectancy (years)", median_line = "median", mean_line = "Population-weighted mean") + #create axis labels and legend labels
+  scale_color_manual( #define the line colors
+    name = NULL,
+    values = c("Median" = "#0091ff", "Weighted Mean" = "#ffa908")
+  ) +
+  scale_linetype_manual( #define the line appearances
+    name = NULL,
+    values = c("Median" = "solid", "Weighted Mean" = "22") 
+  ) +
+  scale_x_continuous( #create x axis labels
+    breaks = seq(1952, 2007, by = 5),
+  ) +
+  scale_y_continuous(breaks = seq(40, 80, by = 10), minor_breaks = FALSE) + #create y axis labels and remove minor breaks
+  theme_minimal() + #give the plot a white background/minimal theme
+  theme(panel.grid.minor.x = element_blank()) + #remove minor grid lines on the x-axis  (only x-axis)
+  theme(panel.grid.minor.y = element_blank()) + #remove minor grid lines on the y-axis (only y-axis)
+  theme(legend.position = "top") #move the legend to the top
+
+ggsave("output/ribbonplot.pdf", plot = ribbonplot, width = 12, height = 6) #output the plot and save as a pdf file  

@@ -1,0 +1,8 @@
+# If needed, install the packages
+# install.packages("ggplot2")
+# install.packages("dplyr")
+# install.packages("gapminder")
+
+library(ggplot2) # load the ggplot2 package
+library(dplyr) # load the dplyr package
+library(gapminder) # load the gapminder package

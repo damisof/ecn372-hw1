@@ -1,0 +1,41 @@
+data_2007 <- gapminder %>% # create a new data frame that contains a new column, log_gdpPercap
+  filter(year == 2007) %>% # filter the data to only include the year 2007
+  mutate(log_gdpPercap = log(gdpPercap)) 
+
+scatterplot1 <- ggplot(data_2007, aes(x = gdpPercap, y = lifeExp, color = continent, size = pop)) + # create a scatterplot with the data_2007 data frame
+  geom_point(alpha = 0.75) + 
+  geom_smooth(se = FALSE, method = "lm", formula = y ~ poly(x, 2), size = 0.8) + # lines for the continents
+  geom_smooth(se = FALSE, method = "lm", formula = y ~ poly(x, 2), size = 0.8, color = "black") + #line for the overall data
+  
+  scale_x_log10( #create labels for the x-axis, which is in log scale
+    labels = c("$500", "$1000", "$2000", "$5000", "$10000", "$20000", "$50000"),
+    breaks = c(500, 1000, 2000, 5000, 10000, 20000, 50000) # create breaks for the x-axis
+  ) +
+  scale_y_continuous(
+    breaks = seq(40, 85, by = 10) # create breaks for the y-axis
+  ) +
+  labs( # create labels for the plot
+    title = "Health and wealth across countries (2007)", subtitle = "Point area ... population; lines are fitted trends (overall + within continent)",
+    x = "GDP per person (log scale)",
+    y = "Life expectancy (years)"
+  ) +
+  theme_minimal() + # give the plot a white background/minimal theme
+  theme(
+    legend.position = "top", #move the legend to the top
+    panel.grid.minor = element_blank(), #get rid of minor grid lines
+    plot.margin = margin(12, 8, 8, 8, unit = "pt") #extend the margins of the plot
+  ) +
+guides( #change the order of the legend
+  color = guide_legend(order = 1, title = ""),
+  size  = guide_legend(order = 2)
+) +
+  scale_size_continuous( #create labels for the population size points
+  name = "Population",
+  breaks = c(1e6, 1e7, 1e8, 1e9), #create breaks for the population size points
+  limits = c(1e5, 2e9), #set a limit for the population size points
+  labels = label_comma(accuracy = 1) # create labels that have commas for the population size points
+)
+
+
+ggsave("output/scatter1.pdf", plot = scatterplot1, width = 12, height = 7.5) #output the plot and save as a pdf file
+
